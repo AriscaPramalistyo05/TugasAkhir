@@ -1,5 +1,7 @@
 <?php
 
+use Database\Seeders\RoleSeeder;
+
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
 
@@ -7,6 +9,9 @@ test('registration screen can be rendered', function () {
 });
 
 test('new users can register', function () {
+    // Seed roles before registration test
+    $this->seed(RoleSeeder::class);
+
     $response = $this->post(route('register.store'), [
         'name' => 'John Doe',
         'email' => 'test@example.com',

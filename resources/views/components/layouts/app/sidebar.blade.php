@@ -2,8 +2,38 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
     <head>
         @include('partials.head')
+        
+        <!-- Livewire Navigate Progress Bar -->
+        <style>
+            /* Smooth progress bar for navigation */
+            [x-cloak] { display: none !important; }
+            
+            /* Optimize transitions */
+            * {
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+        </style>
     </head>
     <body class="min-h-screen bg-white dark:bg-zinc-800">
+        <!-- Loading indicator for Livewire navigation -->
+        <div 
+            wire:loading.delay.long 
+            class="fixed top-0 left-0 right-0 h-1 bg-blue-500 z-50 transition-all duration-300"
+            style="width: 0%"
+            x-data="{ width: 0 }"
+            x-init="
+                $wire.on('navigate', () => {
+                    width = 0;
+                    let interval = setInterval(() => {
+                        if (width < 90) width += 10;
+                    }, 100);
+                    setTimeout(() => clearInterval(interval), 1000);
+                });
+            "
+            :style="'width: ' + width + '%'"
+        ></div>
+        
         <flux:sidebar sticky stashable class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
@@ -12,18 +42,27 @@
             </a>
 
             <flux:navlist variant="outline">
-                <flux:navlist.group :heading="__('Platform')" class="grid">
-                    <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>{{ __('Dashboard') }}</flux:navlist.item>
-                </flux:navlist.group>
+                @role('admin')
+                    <flux:navlist.item icon="home" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate.hover>{{ __('Dashboard') }}</flux:navlist.item>
+                    
+                    <flux:navlist.group :heading="__('User Management')" class="grid">
+                        <flux:navlist.item icon="users" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')" wire:navigate.hover>{{ __('Users') }}</flux:navlist.item>
+                    </flux:navlist.group>
+                    
+                    <flux:navlist.group :heading="__('Access Control')" class="grid">
+                        <flux:navlist.item icon="shield-check" :href="route('admin.roles.index')" :current="request()->routeIs('admin.roles.*')" wire:navigate.hover>{{ __('Roles') }}</flux:navlist.item>
+                        <flux:navlist.item icon="key" :href="route('admin.permissions.index')" :current="request()->routeIs('admin.permissions.*')" wire:navigate.hover>{{ __('Permissions') }}</flux:navlist.item>
+                    </flux:navlist.group>
+                    
+                    <flux:navlist.group :heading="__('Content Management')" class="grid">
+                        <flux:navlist.item icon="wrench-screwdriver" :href="route('admin.services.index')" :current="request()->routeIs('admin.services.*')" wire:navigate.hover>{{ __('Servis') }}</flux:navlist.item>
+                    </flux:navlist.group>
+                @endrole
             </flux:navlist>
 
             <flux:spacer />
 
             <flux:navlist variant="outline">
-                <flux:navlist.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                {{ __('Repository') }}
-                </flux:navlist.item>
-
                 <flux:navlist.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
                 {{ __('Documentation') }}
                 </flux:navlist.item>

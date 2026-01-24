@@ -1,7 +1,12 @@
 <?php
 
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Laravel\Fortify\Features;
+
+beforeEach(function () {
+    $this->seed(RoleSeeder::class);
+});
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
@@ -11,6 +16,7 @@ test('login screen can be rendered', function () {
 
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->withoutTwoFactor()->create();
+    $user->assignRole('user');
 
     $response = $this->post(route('login.store'), [
         'email' => $user->email,
@@ -19,7 +25,7 @@ test('users can authenticate using the login screen', function () {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect('/');
 
     $this->assertAuthenticated();
 });
@@ -63,7 +69,8 @@ test('users can logout', function () {
 
     $response = $this->actingAs($user)->post(route('logout'));
 
-    $response->assertRedirect(route('home'));
+    // After logout, user is redirected to the public home page (/)
+    $response->assertRedirect('/');
 
     $this->assertGuest();
 });
